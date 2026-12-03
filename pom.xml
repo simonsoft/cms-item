@@ -25,7 +25,7 @@
 	</repositories>
 	
 	<properties>
-		<revision>3.2-SNAPSHOT</revision>
+		<revision>4.0-SNAPSHOT</revision>
 		<quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
 		<quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
 	</properties>
