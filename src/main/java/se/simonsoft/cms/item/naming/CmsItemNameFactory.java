@@ -22,9 +22,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import jakarta.inject.Inject;
-import jakarta.inject.Singleton;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.helpers.MessageFormatter;
@@ -42,21 +39,10 @@ import se.simonsoft.cms.item.info.CmsItemNotFoundException;
  * Experimental factory for automatic item paths in shard-parent folders.
  * Uses the folder's naming pattern and existing repository contents to select a path.
  *
- * <p>The consuming application must supply a real repository-to-lookup map for
- * every repository used for naming. CDI does not assemble this map automatically.
- * When this Jakarta bean is discovered, Quarkus validates its injected dependencies
- * during the build; a missing map can prevent startup before any naming method is called.
- * Applications that do not use naming, such as indexing and isolated SVN test apps,
- * should exclude exactly this class through {@code quarkus.arc.exclude-types} in
- * their own configuration. A library's test configuration does not configure its
- * consumers. The webapp uses this factory and must supply the map instead of excluding it.
- *
- * <p>The singleton remembers the last allocated path per folder, including paths
- * not yet committed to the repository. Keep this state shared across requests in
- * the same application instance; making the factory request-scoped would lose it.
- * This in-memory state is not a reservation shared between application instances.
+ * <p>Supply a lookup for each repository used for naming and share one factory
+ * across requests in the application instance. It remembers the last allocated
+ * path per folder, including paths that have yet to be committed.
  */
-@Singleton
 public class CmsItemNameFactory {
 	
 	private final Map<CmsRepository, CmsItemLookup> lookup;
@@ -72,7 +58,6 @@ public class CmsItemNameFactory {
 	
 	private final Map<CmsItemId, CmsItemPath> itemPathConsumed = new HashMap<>(); // Key: folderId (shard parent), value: item path most recently consumed for that folder
 	
-	@Inject
 	public CmsItemNameFactory(Map<CmsRepository, CmsItemLookup> lookup) {
 		this.lookup = lookup;
 	}
