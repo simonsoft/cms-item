@@ -15,13 +15,17 @@
  */
 package se.simonsoft.cms.item.indexing;
 
-import javax.inject.Singleton;
+import jakarta.inject.Singleton;
 
 import se.simonsoft.cms.item.CmsItemId;
 import se.simonsoft.cms.item.CmsItemPath;
 import se.simonsoft.cms.item.CmsRepository;
 import se.simonsoft.cms.item.RepoRevision;
 
+/**
+ * Builds index identifiers for items, repositories and commits. An item's full ID
+ * includes its revision; its head ID identifies the path independently of revision.
+ */
 @Singleton
 public class IdStrategyDefault implements IdStrategy {
 

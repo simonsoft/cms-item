@@ -22,9 +22,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.helpers.MessageFormatter;
@@ -39,9 +36,13 @@ import se.simonsoft.cms.item.info.CmsItemLookup;
 import se.simonsoft.cms.item.info.CmsItemNotFoundException;
 
 /**
- * Experimental
+ * Experimental factory for automatic item paths in shard-parent folders.
+ * Uses the folder's naming pattern and existing repository contents to select a path.
+ *
+ * <p>Supply a lookup for each repository used for naming and share one factory
+ * across requests in the application instance. It remembers the last allocated
+ * path per folder, including paths that have yet to be committed.
  */
-@Singleton
 public class CmsItemNameFactory {
 	
 	private final Map<CmsRepository, CmsItemLookup> lookup;
@@ -57,7 +58,6 @@ public class CmsItemNameFactory {
 	
 	private final Map<CmsItemId, CmsItemPath> itemPathConsumed = new HashMap<>(); // Key: folderId (shard parent), value: item path most recently consumed for that folder
 	
-	@Inject
 	public CmsItemNameFactory(Map<CmsRepository, CmsItemLookup> lookup) {
 		this.lookup = lookup;
 	}
