@@ -42,11 +42,12 @@ public interface CmsChangesetReader {
 	CmsChangeset read(RepoRevision revision, RepoRevision referenceRevision);
 
 	/**
-	 * Checks one item of a changeset against a later revision, typically current HEAD,
-	 * without reading the changeset again. Same result as {@link CmsChangesetItem#isOverwritten()}
-	 * from {@link #read(RepoRevision, RepoRevision)} with the same referenceRevision.
+	 * Checks one item of a changeset against the current HEAD, without reading the changeset again.
+	 * HEAD is looked up on each call, so the result is fresh also during long running indexing.
+	 * Same result as {@link CmsChangesetItem#isOverwritten()} from {@link #read(RepoRevision, RepoRevision)}
+	 * with HEAD as referenceRevision.
 	 * <p>
-	 * The item is overwritten if a later changeset, up to and including referenceRevision,
+	 * The item is overwritten if a later changeset, up to and including HEAD,
 	 * has an item (explicit or derived) for the same path. Each item is considered in isolation:
 	 * <ul>
 	 * <li>File: changed, copied, replaced or deleted, also through a copy, move, replace or delete of an ancestor.</li>
@@ -54,16 +55,13 @@ public interface CmsChangesetReader {
 	 * Changes below the folder do not count.</li>
 	 * <li>Delete: the path exists again.</li>
 	 * </ul>
-	 * The caller provides referenceRevision, preferably the same for all items checked at one point in time,
-	 * see {@link se.simonsoft.cms.item.info.CmsRepositoryLookup#getYoungest(se.simonsoft.cms.item.CmsRepository)}.
 	 *
 	 * @param revision the changeset revision the item was read from, {@link CmsChangeset#getRevision()}
 	 * @param item an item from the changeset at revision
-	 * @param referenceRevision larger than or equal to revision
-	 * @return true if the item is overwritten at referenceRevision, false if it is current (always false when referenceRevision equals revision)
-	 * @throws IllegalArgumentException if referenceRevision is older than revision
+	 * @return true if the item is overwritten at HEAD, false if it is current (always false when revision is HEAD)
+	 * @throws IllegalArgumentException if revision is newer than HEAD
 	 */
-	boolean isOverwritten(RepoRevision revision, CmsChangesetItem item, RepoRevision referenceRevision);
+	boolean isOverwritten(RepoRevision revision, CmsChangesetItem item);
 
 	/**
 	 * 
