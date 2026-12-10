@@ -51,8 +51,10 @@ public interface CmsChangesetReader {
 	 * has an item (explicit or derived) for the same path. Each item is considered in isolation:
 	 * <ul>
 	 * <li>File: changed, copied, replaced or deleted, also through a copy, move, replace or delete of an ancestor.</li>
-	 * <li>Folder: deleted, replaced or moved, also through an ancestor, or its own properties changed.
-	 * Changes below the folder do not count.</li>
+	 * <li>Folder: deleted, replaced or moved, also through an ancestor, or its own properties differ at HEAD.
+	 * Changes below the folder do not count. Implementations may compare properties only between revision and HEAD:
+	 * properties that were changed and later changed back are then not detected, and the folder is reported current
+	 * although it has the same properties as HEAD.</li>
 	 * <li>Delete: the path exists again.</li>
 	 * </ul>
 	 *
