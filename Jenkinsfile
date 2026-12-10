@@ -20,8 +20,10 @@
  *   <version>${revision}</version>
  *   <properties><revision>4.1-SNAPSHOT</revision></properties>
  *
- * Maven runs inside withMaven so Jenkins records consumed dependencies,
- * produced artifacts, fingerprints, and the Pipeline Maven dependency graph.
+ * Maven runs once per build, inside withMaven so Jenkins records consumed
+ * dependencies, produced artifacts, fingerprints, and the Pipeline Maven
+ * dependency graph. Deploying builds run 'clean deploy -DdeployAtEnd=true': every
+ * module is built and tested first, and nothing is uploaded unless all of them pass.
  *
  * The post block reports Testcontainers containers that the build left running, in
  * the log and to Slack (Slack Notification plugin). It removes them where the node has
@@ -69,29 +71,19 @@ pipeline {
 
                     // Only PR and tag builds override the pom.xml revision.
                     env.MAVEN_REVISION_ARG = (version == pomRevision) ? '' : "-Drevision=${version}"
+                    // One Maven run per build. deployAtEnd uploads only after every module
+                    // has passed, so a failing module publishes nothing.
+                    env.MAVEN_GOALS = (env.BUILD_KIND == 'branch') ? 'clean verify' : 'clean deploy -DdeployAtEnd=true'
 
                     testContainers.register()
                 }
             }
         }
 
-        stage('Verify') {
+        stage('Build') {
             steps {
                 withMaven(maven: env.MAVEN_TOOL, jdk: env.JDK_TOOL, traceability: true) {
-                    sh 'mvn ${MAVEN_REVISION_ARG} clean verify'
-                }
-            }
-        }
-
-        stage('Deploy Maven artifacts') {
-            when {
-                expression { env.BUILD_KIND != 'branch' }
-            }
-            steps {
-                withMaven(maven: env.MAVEN_TOOL, jdk: env.JDK_TOOL, traceability: true) {
-                    // Verify has already run. Maven still executes the lifecycle needed
-                    // for deploy, but tests are not run a second time.
-                    sh 'mvn ${MAVEN_REVISION_ARG} -DskipTests deploy'
+                    sh 'mvn ${MAVEN_REVISION_ARG} ${MAVEN_GOALS}'
                 }
             }
         }
