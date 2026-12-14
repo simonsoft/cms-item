@@ -328,14 +328,14 @@ public class CmsRepository implements Serializable {
 	
 	/**
 	 * Default URL decoding, should be able to decode most valid encodings but could need overriding together with {@link #urldecode(String)}.
-	 * NOTE: Incorrectly decodes '+' into ' '.
+	 * A '+' is a literal plus in the path part of a URL, not a space.
 	 * @param encodedPath Any urlencoded part of a path
 	 * @return Filesystem equivalent
 	 */
 	public String urldecode(String encodedPath) {
 		try {
-			// TODO: Figure out how to keep + (should not be decoded in path parts of URL, see test).
-			return URLDecoder.decode(encodedPath, CmsRepository.URLENCODE_ENCODING);
+			// URLDecoder decodes form data, where '+' means space.
+			return URLDecoder.decode(encodedPath.replace("+", "%2B"), CmsRepository.URLENCODE_ENCODING);
 		} catch (UnsupportedEncodingException e) {
 			throw new RuntimeException("Failed to urldecode using encoding " + URLENCODE_ENCODING + ", value: " + encodedPath);
 		}
