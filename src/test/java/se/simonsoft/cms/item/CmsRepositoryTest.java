@@ -289,11 +289,8 @@ public class CmsRepositoryTest {
 		assertEquals("https://host/svn/repo1/fo+a/file.txt",
 				repo1.getItemId("https://host/svn/repo1/fo%2Ba/file.txt").getUrl());
 		
-		// TODO: Sort out the issues with decoding +
-		/*
 		assertEquals("https://host/svn/repo1/fo+a/file.txt",
 				repo1.getItemId("https://host/svn/repo1/fo+a/file.txt").getUrl());	
-		*/
 		assertEquals("https://host/svn/repo1/fo%20(a)/file.txt",
 				repo1.getItemId("https://host/svn/repo1/fo%20(a)/file.txt").getUrl());	
 	}
